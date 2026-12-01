@@ -1,0 +1,69 @@
+[
+  {
+    "id": "ai-trader",
+    "files": [
+      "AI-Trader-main.zip"
+    ],
+    "sha256": "f6b689ff86cd3aa2c35b582823f075322b056538fc66638bc2262bdb143d17ba",
+    "source": "https://github.com/HKUDS/AI-Trader",
+    "revision": "d03ff6c056b32ced735adf7c19ed8175adb1c8df",
+    "license": "No license found in the archive",
+    "category": "Research agents"
+  },
+  {
+    "id": "day-trader-skill",
+    "files": [
+      "day-trader-skill-main.zip",
+      "day-trader-skill-main (1).zip"
+    ],
+    "sha256": "a417522153234847eeaab4f0b883de1843a3ebe9b1e3f4942581070c97562054",
+    "source": "https://github.com/Jakeschincariol/day-trader-skill",
+    "revision": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+    "license": "MIT",
+    "category": "Agent skills"
+  },
+  {
+    "id": "kronos",
+    "files": [
+      "Kronos-master.zip"
+    ],
+    "sha256": "92fc55519ddc46f22e0c8ac10a37cde73d6346818f4b8aa10f0e54c9f8a620ff",
+    "source": "https://github.com/shiyu-coder/Kronos",
+    "revision": "67b630e67f6a18c9e9be918d9b4337c960db1e9a",
+    "license": "MIT for repository code",
+    "category": "Time-series research"
+  },
+  {
+    "id": "stocksharp",
+    "files": [
+      "StockSharp-master.zip"
+    ],
+    "sha256": "023a110526e420cf393e40f8530983dc52acf17dcaba92b5e08342d90a043714",
+    "source": "https://github.com/StockSharp/StockSharp",
+    "revision": "d3dbb8cfb351d362a47541739a3a74d94dc2df68",
+    "license": "StockSharp custom EULA",
+    "category": "Market-data and backtesting SDK"
+  },
+  {
+    "id": "trading-agents",
+    "files": [
+      "TradingAgents-main.zip"
+    ],
+    "sha256": "c0fdf86bd8550d4599829d277f2dd1994ecb4fb4af46afd56272a4d752f9f6b1",
+    "source": "https://github.com/TauricResearch/TradingAgents",
+    "revision": "121265d18d467ac717f7af99cb0d669c15d2e73c",
+    "license": "Apache-2.0; bundled fonts have separate terms",
+    "category": "Research agents"
+  },
+  {
+    "id": "vibe-trading",
+    "files": [
+      "Vibe-Trading-main.zip"
+    ],
+    "sha256": "ef4ba91f73c7f2269371297de268e6493a7687518d5a3404c89ae9a134bb34fa",
+    "source": "https://github.com/HKUDS/Vibe-Trading",
+    "revision": "3198a8a8b00049878d66988245809eb482f2b0cf",
+    "license": "MIT, with NOTICE and separate terms for bundled components",
+    "category": "Quant research workspace"
+  }
+]

@@ -1,0 +1,4 @@
+/projects/
+*.zip
+__pycache__/
+*.py[cod]
