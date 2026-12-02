@@ -1,4 +1,4 @@
-"""Verify and organize downloaded trading ZIPs without running their contents."""
+"""Verify and organize downloaded project ZIPs without running their contents."""
 
 import argparse
 import hashlib
@@ -27,6 +27,43 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def is_safe_path_component(name):
+    return (
+        isinstance(name, str)
+        and name not in ("", ".", "..")
+        and not name.endswith((" ", "."))
+        and not PureWindowsPath(name).is_reserved()
+        and not re.search(r'[/\\:*?"<>|\x00-\x1f]', name)
+    )
+
+
+def load_catalog(path):
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(catalog, list) or not catalog:
+        raise ValueError("Catalog must contain a non-empty list of projects")
+
+    ids = {".git", STAMP}
+    for index, project in enumerate(catalog, start=1):
+        if not isinstance(project, dict):
+            raise ValueError(f"Catalog project {index} must be an object")
+        project_id = project.get("id")
+        if not is_safe_path_component(project_id) or project_id.casefold() in ids:
+            raise ValueError(f"Catalog project {index} has an invalid or duplicate id: {project_id!r}")
+        ids.add(project_id.casefold())
+
+        names = project.get("files")
+        if not isinstance(names, list) or not names or not all(map(is_safe_path_component, names)):
+            raise ValueError(f"Catalog project {project_id!r} must list one or more archive filenames")
+        if len({name.casefold() for name in names}) != len(names):
+            raise ValueError(f"Catalog project {project_id!r} has duplicate archive filenames")
+
+        digest = project.get("sha256")
+        if not isinstance(digest, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", digest):
+            raise ValueError(f"Catalog project {project_id!r} must specify a 64-digit hexadecimal SHA-256")
+        project["sha256"] = digest.lower()
+    return catalog
+
+
 def members(archive):
     files = []
     seen = set()
@@ -35,11 +72,7 @@ def members(archive):
     for info in archive.infolist():
         name = info.filename.removesuffix("/")
         parts = name.split("/")
-        if info.orig_filename != info.filename or any(
-            not part or part in (".", "..") or part.endswith((" ", "."))
-            or PureWindowsPath(part).is_reserved() or re.search(r'[\\:*?"<>|\x00-\x1f]', part)
-            for part in parts
-        ):
+        if info.orig_filename != info.filename or not all(map(is_safe_path_component, parts)):
             raise ValueError(f"Unsupported ZIP path {info.orig_filename!r}")
         if any(part.lower() in (".git", STAMP) for part in parts) or stat.S_ISLNK(info.external_attr >> 16):
             skipped += 1
@@ -112,13 +145,14 @@ def unpack(source, destination, project, check_only):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archives", type=Path, required=True, help="folder containing the known ZIP files")
+    parser.add_argument("--archives", type=Path, required=True, help="folder containing the ZIP files")
+    parser.add_argument("--catalog", type=Path, default=CATALOG, help="project catalog JSON (default: bundled catalog)")
     parser.add_argument("--output", type=Path, default=ROOT / "projects", help="local project folder")
     parser.add_argument("--check-only", action="store_true", help="verify hashes and paths without writing files")
     args = parser.parse_args()
 
     try:
-        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        catalog = load_catalog(args.catalog)
         inputs = select_inputs(args.archives, catalog)
         if not args.check_only:
             args.output.mkdir(parents=True, exist_ok=True)
